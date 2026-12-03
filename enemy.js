@@ -1,6 +1,6 @@
 // 敵 : 作る・入れる・動かす・描く (足すものの形)
 
-const MAX_ENEMIES = 6;  // 敵は、同時にこの数まで
+const MAX_ENEMIES = 4;  // 敵は、同時にこの数まで
 
 // ① 作る : 敵を1体作って返す関数 (呼ぶたびに、新しい敵が1体できる)
 function moveToward(enemy, targetX, targetY, speed, dt) {
@@ -15,7 +15,7 @@ function moveToward(enemy, targetX, targetY, speed, dt) {
     }
 }
 function createEnemy(x, vx, type = "pink", y = floor.y - 32) {
-    return { x: x, y: y, w: 32, h: 32, vx: vx, alive: true, type: type, mode: "wait", hitTimer: 0, speedTimer: 0 };
+    return { x: x, y: y, w: 32, h: 32, vx: vx, alive: true, type: type, mode: "wait", hitTimer: 0, speedTimer: 0, direction: 1 };
 }
 
 // ② 入れる : 敵をまとめて入れる配列 (7-6で入れ直すので let)
@@ -77,34 +77,70 @@ function updateEnemies(dt) {
         }
 
         if (enemy.type === "blue") {
-           const playerCenter = player.x + player.w / 2;
-           const enemyCenter = enemy.x + enemy.w / 2;
-           const distance = Math.abs(playerCenter - enemyCenter);
 
-           if (enemy.mode === "wait" && distance < 100 && player.y > enemy.y + enemy.h) {
-              enemy.mode = "hit";
-              enemy.hitTimer = 0.35;
+           // 攻撃していないときは左右に動く
+           if (enemy.mode === "wait") {
+              enemy.x += enemy.direction * 100 * dt;
+
+              // 左右の移動範囲
+              const blueEnemies = enemies.filter(e => e.type === "blue");
+              const index = blueEnemies.indexOf(enemy);
+
+              const leftLimit = index === 0 ? 100 : 360;
+              const rightLimit = index === 0 ? 260 : 560;
+
+              // 端まで来たら向きを変える
+              if (enemy.x <= leftLimit) {
+                 enemy.x = leftLimit;
+                 enemy.direction = 1;
+                }
+
+              if (enemy.x >= rightLimit) {
+                 enemy.x = rightLimit;
+                 enemy.direction = -1;
+                }
+
+              // プレイヤーとの距離を調べる
+              const playerCenter = player.x + player.w / 2;
+              const enemyCenter = enemy.x + enemy.w / 2;
+              const distance = Math.abs(playerCenter - enemyCenter);
+
+              // プレイヤーが近づいたら攻撃
+              if (distance < 100 && player.y > enemy.y + enemy.h) {
+                  enemy.mode = "hit";
+                  enemy.hitTimer = 0.35;
+                }
             }
 
-           if (enemy.mode === "hit") {
-              moveToward(enemy, player.x, player.y, 450, dt);
-              enemy.hitTimer -= dt;
-              if (enemy.hitTimer <= 0) {
-                 enemy.mode = "return";
-                }
-            } else if (enemy.mode === "return") {
-                 const blueEnemies = enemies.filter(e => e.type === "blue");
-                 const index = blueEnemies.indexOf(enemy);
-                 const targetX = index === 0 ? 180 : 440;
-                 const targetY = index === 0 ? 45 : 75;
-                 moveToward(enemy, targetX, targetY, 300, dt);
+            // 攻撃中
+            if (enemy.mode === "hit") {
+               moveToward(enemy, player.x, player.y, 450, dt);
 
-                 if (Math.abs(enemy.x - targetX) < 2 && Math.abs(enemy.y - targetY) < 2) {
-                     enemy.x = targetX;
-                     enemy.y = targetY;
-                     enemy.mode = "wait";
-                    }
+               enemy.hitTimer -= dt;
+
+               if (enemy.hitTimer <= 0) {
+                  enemy.mode = "return";
                 }
+            }
+
+            // 元の位置に戻る
+            else if (enemy.mode === "return") {
+              const blueEnemies = enemies.filter(e => e.type === "blue");
+              const index = blueEnemies.indexOf(enemy);
+
+              const targetX = index === 0 ? 180 : 440;
+              const targetY = index === 0 ? 45 : 75;
+
+              moveToward(enemy, targetX, targetY, 300, dt);
+
+              if (Math.abs(enemy.x - targetX) < 2 &&
+                 Math.abs(enemy.y - targetY) < 2) {
+
+                 enemy.x = targetX;
+                 enemy.y = targetY;
+                 enemy.mode = "wait";
+                }
+            }
         }
     }
 }
