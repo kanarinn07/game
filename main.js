@@ -89,6 +89,7 @@ function draw() {
     drawEnemies();
     drawBars();       // 9-5
     drawPlayer();
+    drawCannon();     // 9-6
     drawHud();
     if (gameState === "pause") {
         drawMessage("PAUSE", "P でつづける");
