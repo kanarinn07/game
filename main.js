@@ -79,7 +79,7 @@ function draw() {
     ctx.clearRect(0, 0, canvas.clientWidth, canvas.height);
     drawStage();
     if (gameState === "title") {
-        drawMessage("限界まで避け続けろ！", "Enter かクリックで始める");
+        drawMessage("踏むだけじゃない！", "Enter かクリックで始める");
         drawAim();
         return;  // タイトルでは、敵とプレイヤーは描かない
     }
