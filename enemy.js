@@ -15,7 +15,7 @@ function moveToward(enemy, targetX, targetY, speed, dt) {
     }
 }
 function createEnemy(x, vx, type = "pink", y = floor.y - 32) {
-    return { x: x, y: y, w: 32, h: 32, vx: vx, alive: true, type: type, mode: "wait", hitTimer: 0, speedTimer: 0, direction: 1 };
+    return { x: x, y: y, baseY: y, w: 32, h: 32, vx: vx, alive: true, type: type, mode: "wait", hitTimer: 0, speedTimer: 0, direction: 1, time: Math.random() * Math.PI * 2 };
 }
 
 // ② 入れる : 敵をまとめて入れる配列 (7-6で入れ直すので let)
@@ -63,7 +63,9 @@ function updateEnemies(dt) {
 
         // プレイヤーに気づく敵
         if (enemy.type === "pink") {
+            enemy.time += dt * 3;
             enemy.x += enemy.vx * dt;
+            enemy.y = enemy.baseY + Math.sin(enemy.time) * 40;
             
          // 端を越えたら、位置を戻して、向きを反対に (5-4の跳ね返り)
          if (enemy.x < 0) {
