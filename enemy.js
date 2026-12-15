@@ -1,6 +1,7 @@
 // 敵 : 作る・入れる・動かす・描く (足すものの形)
 
 const MAX_ENEMIES = 4;  // 敵は、同時にこの数まで
+const ENEMY_FLASH_TIME = 0.12; // 白く光る時間(秒)
 
 // ① 作る : 敵を1体作って返す関数 (呼ぶたびに、新しい敵が1体できる)
 function moveToward(enemy, targetX, targetY, speed, dt) {
@@ -15,7 +16,7 @@ function moveToward(enemy, targetX, targetY, speed, dt) {
     }
 }
 function createEnemy(x, vx, type = "pink", y = floor.y - 32) {
-    return { x: x, y: y, baseY: y, w: 32, h: 32, vx: vx, alive: true, type: type, mode: "wait", hitTimer: 0, speedTimer: 0, direction: 1, time: Math.random() * Math.PI * 2 };
+    return { x: x, y: y, baseY: y, w: 32, h: 32, vx: vx, alive: true, type: type, mode: "wait", hitTimer: 0, speedTimer: 0, direction: 1, time: Math.random() * Math.PI * 2, state: "walk", flashTimer: 0 };
 }
 
 // ② 入れる : 敵をまとめて入れる配列 (7-6で入れ直すので let)
@@ -60,6 +61,17 @@ function spawnEnemies(dt) {
 // ③ 動かす : 配列の敵を1体ずつ取り出して、同じ処理をする
 function updateEnemies(dt) {
     for (const enemy of enemies) {
+
+        // 白く光っている間
+        if (enemy.state === "hit") {
+            enemy.flashTimer -= dt;
+
+            if (enemy.flashTimer <= 0) {
+                enemy.alive = false;
+                enemy.state = "gone";
+            }
+            continue;
+        }
 
         // プレイヤーに気づく敵
         if (enemy.type === "pink") {
@@ -146,13 +158,16 @@ function updateEnemies(dt) {
         }
     }
 }
+
 // プレイヤーとぶつかったとき : 上から落ちてきたときだけ、敵を倒す
 function collideWithEnemies(prevBottom) {
     for (const enemy of enemies) {
+        if(enemy.state === "hit") continue;
         if (aabb(player, enemy)) {
             const stomp = prevBottom <= enemy.y && player.vy > 0;
             if (stomp && enemy.type === "pink") {
-                enemy.alive = false;
+                enemy.state = "hit";
+                enemy.flashTimer = ENEMY_FLASH_TIME;
                 player.vy = -JUMP_SPEED / 2;
                 score = score + 1;
             } else if (player.hitTimer <= 0) {
@@ -169,7 +184,9 @@ function collideWithEnemies(prevBottom) {
 // ④ 描く : 配列の敵を1体ずつ取り出して描く
 function drawEnemies() {
     for (const enemy of enemies) {
-        if (enemy.type === "blue") {
+        if (enemy.state === "hit") {
+            ctx.fillStyle = "white";
+        } else if (enemy.type === "blue") {
             ctx.fillStyle = "#10eee7";
         } else {
             ctx.fillStyle = "#ff69b4";

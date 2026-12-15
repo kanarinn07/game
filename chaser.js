@@ -36,7 +36,7 @@ function updateChasers(dt) {
       c.x = c.x + dx / dist * CHASE_SPEED * dt;
       c.y = c.y + dy / dist * CHASE_SPEED * dt;
     }
-   }
+  }
 }
 
 // 当たったら HP を減らす（８-１と同じ）
@@ -56,19 +56,6 @@ function collideWithChasers() {
 // ④ 描く：見える範囲の円と、敵
 function drawChasers() {
   for (const c of chasers) {
-    // 敵の中心からプレイヤーの中心への差 dx・dy を出す（敵の中心は c.x + c.w / 2・c.y + c.h / 2）
-    const dx = pcx - (c.x + c.w / 2);
-    const dy = pcy - (c.y + c.h / 2);
-    // 差の長さ（距離）dist を出す
-    const dist = Math.hypot(dx, dy);
-    // 気づいたか（c.found）＝ 距離が見える範囲（SIGHT）より小さいか
-    c.found = dist < SIGHT;
-    // もし 気づいていて、距離が 0 より大きければ
-    if (c.found && dist > 0) {
-      // 向き（dx ÷ dist、dy ÷ dist）× 追いかける速さ × dt だけ、敵の位置を進める
-      c.x = c.x + dx / dist * CHASE_SPEED * dt;
-      c.y = c.y + dy / dist * CHASE_SPEED * dt;
-    }
     const cx = c.x + c.w / 2;
     const cy = c.y + c.h / 2;
     ctx.strokeStyle = "#334155";

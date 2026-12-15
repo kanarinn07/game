@@ -6,6 +6,7 @@
 const BULLET_SPEED = 500;     // 弾の速さ（px/秒）
 const BULLET_SIZE = 8;
 const SHOOT_TIME = 0.25;      // 次に撃てるまでの時間（秒）
+const BULLET_GRAVITY = 600  // 重力
 
 // ① 作る：中心の位置と、向き（角度）から弾を作る
 function createBullet(cx, cy, angle) {
@@ -56,6 +57,9 @@ function updateBullets(dt) {
     shootTimer = shootTimer - dt;
   }
   for (const b of bullets) {
+    // 重力を加える
+    b.vy = b.vy + BULLET_GRAVITY * dt;
+    
     b.x = b.x + b.vx * dt;
     b.y = b.y + b.vy * dt;
     if (b.x < -20 || b.x > canvas.width + 20 || b.y < -20 || b.y > canvas.height + 20) {
