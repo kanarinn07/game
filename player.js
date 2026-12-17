@@ -50,15 +50,34 @@ document.addEventListener("keyup", (e) => {
     keys[e.code] = false;
 });
 
-// 床とぶつかったら、位置を戻して、速さを決める
-function collideWithFloor() {
-    if (player.y + player.h > floor.y) {
-        player.y = floor.y - player.h;
-        player.vy = 0;
-        player.isGrounded = true;
-        player.jumpsLeft = MAX_JUMPS;
-    } else {
-        player.isGrounded = false;
+// 横に動いてブロックと重なったら、横だけ戻す(11-5・11-2と同じ)
+function collideX() {
+    for (const b of blocksOf()) {
+        if (aabb(player, b)) {
+            if (player.vx > 0) {
+                player.x = b.x - player.w;  // 右へ動いていた：ブロックの左に戻す
+            } else if (player.vx < 0) {
+                player.x = b.x + b.w;  // 左へ動いていた：ブロックの右に戻す
+            }
+        }
+    }
+}
+
+// 縦に動いてブロックと重なったら、縦だけ戻して、速さを決める(11-5・11-2と同じ)
+function collideY() {
+    player.isGrounded = false;
+    for (const b of blocksOf()) {
+        if (aabb(player, b)) {
+            if (player.vy > 0) {
+                player.y = b.y - player.h;  // 落ちていた：ブロックの上に乗せる
+                player.vy = 0;
+                player.isGrounded = true;
+                player.jumpsLeft = MAX_JUMPS;  // 2段ジャンプの回数を戻す(6-6)
+            } else if (player.vy < 0) {
+                player.y = b.y + b.h;  // 上がっていた：ブロックの下に戻す
+                player.vy = 0;
+            }
+        }
     }
 }
 
@@ -87,6 +106,7 @@ function updatePlayer(dt) {
         player.vx = -MOVE_SPEED;
     }
     player.x = player.x + player.vx * dt;
+    collideX();  // 11-5
 
     // 向き : 動いているときだけ変える (止まったら、最後の向きのまま)
     if (player.vx > 0) {
@@ -99,7 +119,7 @@ function updatePlayer(dt) {
     const g = player.vy > 0 ? GRAVITY * FALL_GRAVITY_RATE : GRAVITY;
     player.vy = player.vy + g * dt;
     player.y = player.y + player.vy * dt;
-    collideWithFloor();
+    collideY();  // 11-5
 
     // 動かし終わったら、今の状態を決める。状態が変わったら、コマを最初に戻す
     const newState = decideState();
@@ -123,7 +143,8 @@ function updatePlayer(dt) {
     // 照準の向き : プレイヤーの中心から見たマウスの角度 (9-6)
     const pcx = player.x + player.w / 2;
     const pcy = player.y + player.h / 2;
-    player.aim = Math.atan2(mouse.y - pcy, mouse.x - pcx);  // y の差が先
+    // マウスは画面の位置なので、camera.xを足してステージの位置にする(11-5)
+    player.aim = Math.atan2(mouse.y - pcy, mouse.x + camera.x - pcx);  // yの差が先
 }
 
 // プレイヤーを描く (★ main.js の draw から呼ばれる)

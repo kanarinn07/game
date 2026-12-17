@@ -47,9 +47,9 @@ function spawnEnemies(dt) {
             const speed = 80 + Math.random() * 100;
 
             if (Math.random() < 0.5) {
-                enemies.push(createEnemy(0, speed, "pink"));
+                enemies.push(createEnemy(camera.x, speed, "pink"));
             } else {
-                enemies.push(createEnemy(canvas.width - 32, -speed, "pink"));
+                enemies.push(createEnemy(camera.x + canvas.width - 32, -speed, "pink"));
             }
         }
 
@@ -84,8 +84,8 @@ function updateEnemies(dt) {
             enemy.x = 0;
             enemy.vx = -enemy.vx;
          }
-         if (enemy.x + enemy.w > canvas.width) {
-            enemy.x = canvas.width - enemy.w;
+         if (enemy.x + enemy.w > STAGE_W) {
+            enemy.x = STAGE_W - enemy.w;
             enemy.vx = -enemy.vx;
          }
         }
