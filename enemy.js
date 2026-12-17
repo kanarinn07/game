@@ -1,6 +1,6 @@
 // 敵 : 作る・入れる・動かす・描く (足すものの形)
 
-const MAX_ENEMIES = 4;  // 敵は、同時にこの数まで
+const MAX_ENEMIES = 2;  // 敵は、同時にこの数まで
 const ENEMY_FLASH_TIME = 0.12; // 白く光る時間(秒)
 
 // ① 作る : 敵を1体作って返す関数 (呼ぶたびに、新しい敵が1体できる)
@@ -29,7 +29,6 @@ function resetEnemies() {
     enemies = [];
     enemies.push(createEnemy(200, 80, "pink"));
     enemies.push(createEnemy(380, -120, "pink"));
-    enemies.push(createEnemy(540, 60, "pink"));
     enemies.push(createEnemy(180, 0, "blue", 45));
     enemies.push(createEnemy(440, 0, "blue", 75));
     spawnTimer = 0;
